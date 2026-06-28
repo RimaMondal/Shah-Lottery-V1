@@ -1,0 +1,6 @@
+{
+  "name": "Shah Lottery",
+  "description": "India's most trusted online lottery platform with transparent draws, instant ticketing, and secure payments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
