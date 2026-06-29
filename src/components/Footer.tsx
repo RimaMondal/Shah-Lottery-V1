@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { X, Phone, MapPin, Shield, ScrollText, Info } from 'lucide-react';
 import { translations } from '../translations';
 
 interface FooterProps {
@@ -206,6 +207,8 @@ ${262 + streamContent.length + 30}
     );
   };
 
+  const [activeModal, setActiveModal] = useState<'about' | 'terms' | 'privacy' | 'contact' | null>(null);
+
   return (
     <div className="w-full bg-slate-100 border-t border-slate-200" id="footer-container-outer">
       <footer className="bg-slate-50 text-slate-600 pt-16 pb-10 text-center" id="app-footer">
@@ -219,17 +222,17 @@ ${262 + streamContent.length + 30}
               </h4>
               <ul className="space-y-3 text-xs text-slate-500 font-semibold">
                 <li>
-                  <a href="#about" onClick={(e) => { e.preventDefault(); alert(lang === 'mr' ? "शाह लॉटरी प्लॅटफॉर्म सुरक्षित तिकीट खरेदी प्रदान करतो." : "Shah Lottery platform provides secure digital reservation."); }} className="hover:text-indigo-600 transition-colors">
+                  <a href="#about" onClick={(e) => { e.preventDefault(); setActiveModal('about'); }} className="hover:text-indigo-600 transition-colors">
                     {lang === 'mr' ? 'माहिती' : 'About'}
                   </a>
                 </li>
                 <li>
-                  <a href="#terms" onClick={(e) => { e.preventDefault(); alert("Terms of Use"); }} className="hover:text-indigo-600 transition-colors">
+                  <a href="#terms" onClick={(e) => { e.preventDefault(); setActiveModal('terms'); }} className="hover:text-indigo-600 transition-colors">
                     {lang === 'mr' ? 'वापरण्याच्या अटी' : 'Terms of use'}
                   </a>
                 </li>
                 <li>
-                  <a href="#privacy" onClick={(e) => { e.preventDefault(); alert("Privacy Policy"); }} className="hover:text-indigo-600 transition-colors">
+                  <a href="#privacy" onClick={(e) => { e.preventDefault(); setActiveModal('privacy'); }} className="hover:text-indigo-600 transition-colors">
                     {lang === 'mr' ? 'गोपनीयता धोरण' : 'Privacy Policy'}
                   </a>
                 </li>
@@ -287,7 +290,7 @@ ${262 + streamContent.length + 30}
                   </button>
                 </li>
                 <li>
-                  <a href="#contact" onClick={(e) => { e.preventDefault(); alert("Contact Support: +91 98765 43210"); }} className="hover:text-indigo-600 transition-colors">
+                  <a href="#contact" onClick={(e) => { e.preventDefault(); setActiveModal('contact'); }} className="hover:text-indigo-600 transition-colors">
                     {lang === 'mr' ? 'संपर्क साधा' : 'Contact us'}
                   </a>
                 </li>
@@ -318,6 +321,112 @@ ${262 + streamContent.length + 30}
           </div>
         </div>
       </footer>
+
+      {/* Elegant Custom Modal Overlay */}
+      {activeModal && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+          <div 
+            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" 
+            onClick={() => setActiveModal(null)}
+          />
+          
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full overflow-hidden relative z-10 transform scale-100 transition-all text-left animate-fade-in">
+            {/* Header */}
+            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+              <div className="flex items-center gap-2">
+                {activeModal === 'about' && <Info className="w-5 h-5 text-indigo-600" />}
+                {activeModal === 'terms' && <ScrollText className="w-5 h-5 text-indigo-600" />}
+                {activeModal === 'privacy' && <Shield className="w-5 h-5 text-indigo-600" />}
+                {activeModal === 'contact' && <Phone className="w-5 h-5 text-indigo-600" />}
+                <h3 className="font-extrabold text-sm text-slate-900 dark:text-white uppercase tracking-wider">
+                  {activeModal === 'about' && (lang === 'mr' ? 'माहिती' : 'About')}
+                  {activeModal === 'terms' && (lang === 'mr' ? 'वापरण्याच्या अटी' : 'Terms of use')}
+                  {activeModal === 'privacy' && (lang === 'mr' ? 'गोपनीयता धोरण' : 'Privacy Policy')}
+                  {activeModal === 'contact' && (lang === 'mr' ? 'संपर्क साधा' : 'Contact Us')}
+                </h3>
+              </div>
+              <button 
+                onClick={() => setActiveModal(null)}
+                className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Body Content */}
+            <div className="p-6 space-y-4">
+              {activeModal === 'about' && (
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold leading-relaxed bg-indigo-50/50 dark:bg-indigo-950/20 p-4 rounded-xl border border-indigo-100/50 dark:border-indigo-900/30">
+                    this is about ,
+                  </p>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">
+                    {lang === 'mr' ? 'शाह लॉटरी प्लॅटफॉर्म' : 'SHAH LOTTERY PLATFORM'}
+                  </p>
+                </div>
+              )}
+
+              {activeModal === 'terms' && (
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold leading-relaxed bg-indigo-50/50 dark:bg-indigo-950/20 p-4 rounded-xl border border-indigo-100/50 dark:border-indigo-900/30">
+                    this is terms of use ,
+                  </p>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">
+                    {lang === 'mr' ? 'वापरकर्त्याच्या अटी व नियम' : 'TERMS & RULES AGREEMENT'}
+                  </p>
+                </div>
+              )}
+
+              {activeModal === 'privacy' && (
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-700 dark:text-slate-300 font-semibold leading-relaxed bg-indigo-50/50 dark:bg-indigo-950/20 p-4 rounded-xl border border-indigo-100/50 dark:border-indigo-900/30">
+                    this is privacy 
+                  </p>
+                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">
+                    {lang === 'mr' ? 'माहिती सुरक्षितता' : 'DATA PROTECTION STANDARDS'}
+                  </p>
+                </div>
+              )}
+
+              {activeModal === 'contact' && (
+                <div className="space-y-4">
+                  <div className="bg-indigo-50/50 dark:bg-indigo-950/20 p-5 rounded-2xl border border-indigo-100/50 dark:border-indigo-900/30 space-y-4">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      this is our shop address and mobile number
+                    </p>
+                    <div className="space-y-3 pt-4 border-t border-indigo-100/40 dark:border-indigo-900/20">
+                      <div className="flex items-start gap-3 text-slate-600 dark:text-slate-400">
+                        <MapPin className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                        <div className="text-xs font-semibold">
+                          <span className="font-extrabold text-slate-800 dark:text-slate-300 block mb-0.5 uppercase tracking-wider text-[10px]">Shop Address:</span>
+                          12, Royal Plaza, MG Road, Mumbai, MH - 400001
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3 text-slate-600 dark:text-slate-400">
+                        <Phone className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                        <div className="text-xs font-semibold">
+                          <span className="font-extrabold text-slate-800 dark:text-slate-300 block mb-0.5 uppercase tracking-wider text-[10px]">Mobile Number:</span>
+                          +91 98765 43210
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer action button */}
+            <div className="p-4 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+              <button
+                onClick={() => setActiveModal(null)}
+                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer hover:scale-105"
+              >
+                {lang === 'mr' ? 'बंद करा' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -53,6 +53,7 @@ export interface Result {
   lotteryName: string;
   drawDate: string;
   imageUrl: string;
+  imageUrls?: string[];
 }
 
 export interface User {
@@ -426,6 +427,18 @@ export class LocalDatabase {
 
   static saveSettings(settings: SystemSettings): void {
     localStorage.setItem("sl_settings", JSON.stringify(settings));
+  }
+
+  static getFeedbacks(): any[] {
+    const data = localStorage.getItem("sl_user_feedback");
+    if (!data) {
+      return [];
+    }
+    return JSON.parse(data);
+  }
+
+  static saveFeedbacks(feedbacks: any[]): void {
+    localStorage.setItem("sl_user_feedback", JSON.stringify(feedbacks));
   }
 
   // Generate dynamic ticket list for a series

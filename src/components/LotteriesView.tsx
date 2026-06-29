@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Search, Flame, Calendar, ArrowUpDown, Sparkles } from 'lucide-react';
 import { Lottery, LocalDatabase } from '../db';
+import { translateDynamic, translations } from '../translations';
 
 interface LotteriesViewProps {
   lotteries: Lottery[];
   onSelect: (lottery: Lottery) => void;
+  lang?: 'en' | 'mr';
 }
 
-export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelect }) => {
+export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelect, lang = 'en' }) => {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortOption, setSortSortOption] = useState<string>('drawDate-asc');
@@ -26,7 +28,7 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
 
   // Helper to format date beautifully
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-IN', {
+    return new Date(dateStr).toLocaleDateString(lang === 'mr' ? 'mr-IN' : 'en-IN', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -60,15 +62,23 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
   });
 
   return (
-    <div className="flex-1 container py-8 space-y-8 animate-fade-up text-left">
-      <div className="space-y-2">
-        <div className="text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">🎟 Explore draws</div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">All Active Lotteries</h1>
-        <p className="text-xs text-slate-500">Pick a licensed draw, customize your ticket numbers and checkout with secure Google Login.</p>
+    <div className="flex-1 container max-w-6xl mx-auto px-1 sm:px-4 py-8 space-y-8 animate-fade-up text-center">
+      <div className="space-y-2 max-w-3xl mx-auto">
+        <div className="text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">
+          {lang === 'mr' ? '🎟 सोडती शोधा' : '🎟 Explore draws'}
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+          {lang === 'mr' ? 'सर्व सक्रिय लॉटरी' : 'All Active Lotteries'}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {lang === 'mr' 
+            ? 'एक परवानाधारक सोडत निवडा, तुमचे तिकीट क्रमांक कस्टमाइझ करा आणि सुरक्षित गुगल लॉगिनसह चेकआउट करा.' 
+            : 'Pick a licensed draw, customize your ticket numbers and checkout with secure Google Login.'}
+        </p>
       </div>
 
       {/* Category Pills Navigation */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-px overflow-x-auto whitespace-nowrap scrollbar-none">
+      <div className="flex items-center justify-center gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-px overflow-x-auto whitespace-nowrap scrollbar-none">
         {categories.map((cat) => (
           <button
             key={cat.id}
@@ -79,18 +89,18 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
                 : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 dark:hover:text-slate-300'
             }`}
           >
-            {cat.label}
+            {translateDynamic(cat.label, lang as 'en' | 'mr')}
           </button>
         ))}
       </div>
 
       {/* Filter Bars Search / Sort */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl shadow-sm">
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl shadow-sm text-left max-w-6xl mx-auto">
         <div className="relative w-full md:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search by lottery name or description..."
+            placeholder={lang === 'mr' ? 'लॉटरीचे नाव किंवा वर्णनाद्वारे शोधा...' : 'Search by lottery name or description...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full text-xs h-10 pl-9 pr-4 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 focus:outline-none focus:border-indigo-500"
@@ -104,10 +114,10 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
             onChange={(e) => setSortSortOption(e.target.value)}
             className="w-full md:w-48 text-xs h-10 border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50 dark:bg-slate-950 px-2 cursor-pointer focus:outline-none"
           >
-            <option value="drawDate-asc">Draw Date (Earliest)</option>
-            <option value="prize-desc">Prize Amount (Highest)</option>
-            <option value="price-asc">Price (Low to High)</option>
-            <option value="price-desc">Price (High to Low)</option>
+            <option value="drawDate-asc">{lang === 'mr' ? 'ड्रॉ तारीख (आधीची)' : 'Draw Date (Earliest)'}</option>
+            <option value="prize-desc">{lang === 'mr' ? 'बक्षीस रक्कम (सर्वोच्च)' : 'Prize Amount (Highest)'}</option>
+            <option value="price-asc">{lang === 'mr' ? 'किंमत (कमी ते जास्त)' : 'Price (Low to High)'}</option>
+            <option value="price-desc">{lang === 'mr' ? 'किंमत (जास्त ते कमी)' : 'Price (High to Low)'}</option>
           </select>
         </div>
       </div>
@@ -116,8 +126,14 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
       {sorted.length === 0 ? (
         <div className="text-center py-20 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900">
           <Sparkles className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="font-bold text-slate-900 dark:text-white text-base">No Matching Draws</h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">We couldn't find any lotteries matching your filter criteria. Try searching a different keyword or category.</p>
+          <h3 className="font-bold text-slate-900 dark:text-white text-base">
+            {lang === 'mr' ? 'एकही जुळणारी सोडत नाही' : 'No Matching Draws'}
+          </h3>
+          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            {lang === 'mr' 
+              ? 'आम्हाला तुमच्या फिल्टर निकषांशी जुळणारी कोणतीही लॉटरी सापडली नाही. दुसरा कीवर्ड किंवा श्रेणी शोधण्याचा प्रयत्न करा.'
+              : "We couldn't find any lotteries matching your filter criteria. Try searching a different keyword or category."}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -131,27 +147,39 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
                 <div className="p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                      {lottery.category}
+                      {translateDynamic(lottery.category, lang as 'en' | 'mr')}
                     </span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       lottery.status === 'active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'
                     }`}>
-                      {lottery.status === 'active' ? 'Active' : 'Ended'}
+                      {lottery.status === 'active' 
+                        ? (lang === 'mr' ? 'सक्रिय' : 'Active') 
+                        : (lang === 'mr' ? 'समाप्त' : 'Ended')}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">{lottery.name}</h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Draw Date: {formatDate(lottery.drawDate)}</p>
+                    <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+                      {translateDynamic(lottery.name, lang as 'en' | 'mr')}
+                    </h3>
+                    <p className="text-[10px] text-slate-500 mt-0.5">
+                      {lang === 'mr' ? 'ड्रॉ तारीख' : 'Draw Date'}: {formatDate(lottery.drawDate)}
+                    </p>
                   </div>
 
                   <div className="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-100 dark:border-slate-850 flex items-center justify-between">
                     <div>
-                      <div className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">1st Prize</div>
-                      <div className="text-lg font-black text-yellow-500">{lottery.firstPrize}</div>
+                      <div className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">
+                        {lang === 'mr' ? 'पहिले बक्षीस' : '1st Prize'}
+                      </div>
+                      <div className="text-lg font-black text-yellow-500">
+                        {translateDynamic(lottery.firstPrize, lang as 'en' | 'mr')}
+                      </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">Ticket</div>
+                      <div className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">
+                        {lang === 'mr' ? 'तिकीट' : 'Ticket'}
+                      </div>
                       <div className="text-sm font-bold text-slate-800 dark:text-slate-200">₹{lottery.ticketPrice}</div>
                     </div>
                   </div>
@@ -159,10 +187,10 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
                   {/* Progress Indicator */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-[10px] font-bold text-slate-500">
-                      <span>{soldPercent}% Tickets Sold</span>
+                      <span>{soldPercent}% {lang === 'mr' ? 'तिकीट विक्री' : 'Tickets Sold'}</span>
                       <span className="text-rose-500 flex items-center gap-0.5 animate-pulse">
                         <Flame className="w-3 h-3 text-rose-500" />
-                        {lottery.totalCount - lottery.soldCount} left
+                        {lottery.totalCount - lottery.soldCount} {lang === 'mr' ? 'शिल्लक' : 'left'}
                       </span>
                     </div>
                     <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-950 rounded-full overflow-hidden">
@@ -173,14 +201,14 @@ export const LotteriesView: React.FC<LotteriesViewProps> = ({ lotteries, onSelec
 
                 <div className="bg-slate-50/50 dark:bg-slate-950/20 border-t border-slate-100 dark:border-slate-850 p-4 flex items-center justify-between gap-4">
                   <div className="text-slate-900 dark:text-slate-100 font-bold text-sm">
-                    ₹{lottery.ticketPrice} <span className="text-[10px] font-normal text-slate-400">/ ticket</span>
+                    ₹{lottery.ticketPrice} <span className="text-[10px] font-normal text-slate-400">{lang === 'mr' ? '/ तिकीट' : '/ ticket'}</span>
                   </div>
                   <button 
                     onClick={() => onSelect(lottery)}
                     disabled={lottery.status === 'inactive'}
                     className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold rounded-lg text-xs transition-colors flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    Buy Draw
+                    {lang === 'mr' ? 'सोडत खरेदी करा' : 'Buy Draw'}
                   </button>
                 </div>
               </div>

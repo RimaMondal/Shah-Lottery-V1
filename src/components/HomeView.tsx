@@ -29,6 +29,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [feedbackMsg, setFeedbackMsg] = useState('');
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
 
+  const defaultTestimonials = [
+    {
+      name: "Rajesh Kumar",
+      rating: 5,
+      message: lang === 'mr' 
+        ? "मी या प्लॅटफॉर्मवरून ₹१ लाख जिंकले! पेमेंट अगदी जलद आणि थेट बँक खात्यात झाले."
+        : "I won ₹1 Lakh on Rajshree Evening! The payment was incredibly fast and directly credited.",
+      date: "2026-06-25T10:00:00.000Z"
+    },
+    {
+      name: "Priya Sharma",
+      rating: 5,
+      message: lang === 'mr'
+        ? "खूपच सोपे आणि पारदर्शक डिझाईन. सरकारी निकाल पत्रक लगेच उपलब्ध होते."
+        : "Extremely simple and transparent design. The official result sheets are uploaded instantly.",
+      date: "2026-06-20T12:00:00.000Z"
+    },
+    {
+      name: "Amit Patel",
+      rating: 5,
+      message: lang === 'mr'
+        ? "उत्कृष्ट ग्राहक सेवा आणि तिकीट बुक करण्याची सोपी पद्धत. खूप आवडले!"
+        : "Great customer service and very easy ticket customizer options. Highly recommended!",
+      date: "2026-06-15T08:30:00.000Z"
+    }
+  ];
+
+  const [testimonials, setTestimonials] = useState<any[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("sl_user_feedback") || '[]');
+      return [...saved, ...defaultTestimonials];
+    } catch {
+      return defaultTestimonials;
+    }
+  });
+
   const handleFeedbackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedbackName || !feedbackMsg) return;
@@ -43,6 +79,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     };
     localStorage.setItem(key, JSON.stringify([item, ...existing]));
 
+    setTestimonials([item, ...testimonials]);
     setFeedbackSubmitted(true);
     setFeedbackName('');
     setFeedbackRating(5);
@@ -235,6 +272,63 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <h4 className="font-bold text-sm text-slate-900">{lang === 'mr' ? '२४/७ ग्राहक सेवा' : '24/7 Support'}</h4>
               <p className="text-[11px] text-slate-500 leading-relaxed">{lang === 'mr' ? 'डिपॉझिट, विथड्रॉल किंवा कोणत्याही मदतीसाठी त्वरित सपोर्ट मिळवा.' : 'Get instant live ticket support for claims, deposits and general assistance.'}</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="bg-white border-t border-slate-150 py-12 text-center" id="testimonials-section">
+        <div className="container max-w-6xl mx-auto px-4 space-y-8">
+          <div className="text-center space-y-2 max-w-xl mx-auto">
+            <span className="bg-indigo-50 text-indigo-700 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider inline-block">
+              ⭐ {lang === 'mr' ? 'खरे अनुभव' : 'User Testimonials'}
+            </span>
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+              {lang === 'mr' ? 'आमच्या विजेत्यांचे काय म्हणणे आहे' : 'What Our Players Say'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {lang === 'mr' 
+                ? 'आमच्या भाग्यवान ड्रॉ विजेत्यांकडून त्यांच्या पारदर्शक अनुभव आणि जलद बक्षीस दाव्यांबद्दल ऐका.' 
+                : 'Hear from our lucky draw champions about their transparent experience and fast prize claims.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+            {testimonials.slice(0, 6).map((item, idx) => (
+              <div key={idx} className="bg-slate-50/50 border border-slate-150 p-5 rounded-2xl space-y-3 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-[10px] text-indigo-700">
+                        {item.name.substring(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-xs text-slate-900">{item.name}</h4>
+                        <span className="text-[9px] text-slate-400">Verified User</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, starIdx) => (
+                        <Star 
+                          key={starIdx}
+                          className={`w-3.5 h-3.5 ${
+                            starIdx < item.rating 
+                              ? 'fill-yellow-400 text-yellow-400' 
+                              : 'text-slate-200'
+                          }`} 
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed italic">"{item.message}"</p>
+                </div>
+                {item.date && (
+                  <div className="text-[9px] text-slate-400 text-right font-medium mt-2">
+                    {formatDate(item.date)}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       </section>

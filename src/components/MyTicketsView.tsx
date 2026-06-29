@@ -71,10 +71,7 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({ orders, lang }) =>
         </p>
       </div>
 
-      {/* 3 Months Requirement Warning banner */}
-      <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs px-4 py-3 rounded-xl max-w-3xl mx-auto font-bold">
-        📢 {t.only3MonthsTicketsShown}
-      </div>
+
 
       {/* Tabs navigation */}
       <div className="flex items-center justify-center gap-1.5 border-b border-slate-200 pb-px overflow-x-auto whitespace-nowrap">

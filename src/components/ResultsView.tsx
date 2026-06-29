@@ -11,13 +11,16 @@ interface ResultsViewProps {
 export const ResultsView: React.FC<ResultsViewProps> = ({ results, lang }) => {
   const t = translations[lang] || translations.en;
   const [zoomMap, setZoomMap] = useState<Record<string, boolean>>({});
-  const [selectedDate, setSelectedDate] = useState<string>('2026-06-27');
 
-  // Filter list by selected date
-  const matchedResults = results.filter((r) => r.drawDate === selectedDate);
+  // Default to the latest result date found, otherwise fallback to today's date
+  const latestDate = results.length > 0 
+    ? [...results].sort((a, b) => b.drawDate.localeCompare(a.drawDate))[0].drawDate 
+    : new Date().toISOString().substring(0, 10);
 
-  // Fallback: If no match for selected date, show all results sorted by date (latest first)
-  const resultsToRender = matchedResults.length > 0 ? matchedResults : results.sort((a, b) => b.drawDate.localeCompare(a.drawDate));
+  const [selectedDate, setSelectedDate] = useState<string>(latestDate);
+
+  // Filter list strictly by selected date (no fallback to other dates)
+  const resultsToRender = results.filter((r) => r.drawDate === selectedDate);
 
   // Helper to format date beautifully
   const formatDate = (dateStr: string) => {
@@ -37,7 +40,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ results, lang }) => {
   const maxDate = new Date().toISOString().substring(0, 10);
 
   return (
-    <div className="flex-1 container max-w-6xl mx-auto py-8 px-4 animate-fade-up text-center space-y-8">
+    <div className="flex-1 container max-w-6xl mx-auto py-8 px-1 sm:px-4 animate-fade-up text-center space-y-8">
       
       {/* Centered Heading */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200 pb-5 max-w-4xl mx-auto">
@@ -77,9 +80,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ results, lang }) => {
           
           {/* Header stating what we are rendering */}
           <div className="text-xs font-bold text-slate-500 bg-slate-50 border border-slate-100 py-2.5 rounded-lg max-w-md mx-auto">
-            {matchedResults.length > 0 
-              ? `${lang === 'mr' ? 'या तारखेचे एकूण निकाल:' : 'Total Results Found for'} ${formatDate(selectedDate)}: ${matchedResults.length}`
-              : (lang === 'mr' ? 'मागील सक्रिय निकाल फलक' : 'Past Active Bumper Draws Board')}
+            {`${lang === 'mr' ? 'या तारखेचे एकूण निकाल:' : 'Total Results Found for'} ${formatDate(selectedDate)}: ${resultsToRender.length}`}
           </div>
 
           <div className="space-y-10">
@@ -98,7 +99,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ results, lang }) => {
                     <div className="p-4 sm:p-5 border-b border-slate-250 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-800">
                       <div>
                         <h3 className="text-base font-black tracking-tight text-slate-900">
-                          {translateDynamic(result.lotteryName, lang)}
+                          {lang === 'mr' ? 'शासकीय अधिकृत निकाल पत्रक' : 'Official Government Draw Result'}
                         </h3>
                         <span className="text-xs text-slate-500 font-semibold">
                           {translateDynamic(t.drawDate, lang)}: {formatDate(result.drawDate)}

@@ -559,6 +559,7 @@ export default function App() {
                   <LotteriesView 
                     lotteries={lotteries}
                     onSelect={handleSelectLotteryForBooking}
+                    lang={lang}
                   />
                 )}
 
@@ -656,6 +657,8 @@ export default function App() {
               activeTab={adminTab}
               onChangeTab={setAdminTab}
               onExit={() => handleNavigate('home')}
+              lang={lang}
+              setLang={setLang}
             >
               <AdminView
                 currentTab={adminTab}
@@ -672,6 +675,8 @@ export default function App() {
                 settings={settings}
                 setSettings={setSettings}
                 showToast={addToast}
+                lang={lang}
+                setLang={setLang}
               />
             </AdminLayout>
           );

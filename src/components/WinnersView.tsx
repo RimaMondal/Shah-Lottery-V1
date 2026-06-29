@@ -24,16 +24,18 @@ export const WinnersView: React.FC<WinnersViewProps> = ({ winners }) => {
   };
 
   return (
-    <div className="flex-1 container py-8 animate-fade-up text-left space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div className="space-y-2">
-          <div className="text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">🏆 Champions board</div>
+    <div className="flex-1 container max-w-6xl mx-auto px-1 sm:px-4 py-8 animate-fade-up text-center space-y-8">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 max-w-6xl mx-auto">
+        <div className="text-center md:text-left space-y-1.5">
+          <span className="bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider inline-block font-sans">
+            🏆 Champions board
+          </span>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Winners Hall of Fame</h1>
           <p className="text-xs text-slate-500">Real winners, verified draw slips, transparent prize payouts.</p>
         </div>
 
         {/* Winners search query */}
-        <div className="relative w-full sm:max-w-xs self-start sm:self-auto shrink-0">
+        <div className="relative w-full sm:max-w-xs shrink-0 text-left">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="text"

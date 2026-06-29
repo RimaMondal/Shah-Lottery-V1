@@ -26,7 +26,7 @@ import {
   CartesianGrid, 
   Tooltip 
 } from 'recharts';
-import { Lottery, Order, Winner, User, SystemSettings, Result } from '../db';
+import { Lottery, Order, Winner, User, SystemSettings, Result, LocalDatabase } from '../db';
 
 interface AdminViewProps {
   currentTab: string;
@@ -43,6 +43,8 @@ interface AdminViewProps {
   settings: SystemSettings;
   setSettings: React.Dispatch<React.SetStateAction<SystemSettings>>;
   showToast: (type: 'success' | 'error' | 'info', title: string, message: string) => void;
+  lang?: 'en' | 'mr';
+  setLang?: (lang: 'en' | 'mr') => void;
 }
 
 export const AdminView: React.FC<AdminViewProps> = ({
@@ -59,7 +61,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
   setUsers,
   settings,
   setSettings,
-  showToast
+  showToast,
+  lang = 'en',
+  setLang
 }) => {
   // Forms & Edit States
   const [newLotteryName, setNewLotteryName] = useState<string>('');
@@ -103,6 +107,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [userSearchQuery, setUserSearchQuery] = useState<string>('');
 
   const [lockedTickets, setLockedTickets] = useState<string[]>(['5-9203', '25-9220']);
+
+  const [feedbacks, setFeedbacks] = useState<any[]>(() => LocalDatabase.getFeedbacks());
+
+  const handleDeleteFeedback = (indexToDelete: number) => {
+    const updated = feedbacks.filter((_, idx) => idx !== indexToDelete);
+    setFeedbacks(updated);
+    LocalDatabase.saveFeedbacks(updated);
+    // Notify home page of changes immediately
+    window.dispatchEvent(new Event('storage'));
+    showToast('success', lang === 'mr' ? 'अभिप्राय यशस्वीरित्या हटवला' : 'Feedback Deleted Successfully', lang === 'mr' ? 'निवडलेला ग्राहक अभिप्राय काढला आहे.' : 'The selected customer feedback review has been removed.');
+  };
 
   // Derived Admin stats
   const activeDraws = lotteries.filter((l) => l.status === 'active').length;
@@ -331,68 +346,68 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {currentTab === 'dashboard' && (
         <div className="space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+            <div className="bg-white border border-purple-200 rounded-2xl p-5 flex items-center justify-between shadow-sm text-left">
               <div>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Gross Sales Revenue</span>
-                <h3 className="text-2xl font-black text-amber-500 mt-1">₹{totalRevenue.toLocaleString()}</h3>
-                <span className="text-[9px] text-emerald-500 font-bold block mt-1">▲ 14.5% vs last week</span>
+                <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider block">Gross Sales Revenue</span>
+                <h3 className="text-2xl font-black text-purple-900 mt-1">₹{totalRevenue.toLocaleString()}</h3>
+                <span className="text-[9px] text-emerald-600 font-bold block mt-1">▲ 14.5% vs last week</span>
               </div>
-              <div className="w-12 h-12 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center justify-center text-amber-500">
+              <div className="w-12 h-12 bg-purple-50 border border-purple-100 rounded-xl flex items-center justify-center text-purple-600">
                 <TrendingUp className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+            <div className="bg-white border border-purple-200 rounded-2xl p-5 flex items-center justify-between shadow-sm text-left">
               <div>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Pending Approvals</span>
-                <h3 className="text-2xl font-black text-amber-500 mt-1">{pendingPayments} bookings</h3>
+                <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider block">Pending Approvals</span>
+                <h3 className="text-2xl font-black text-purple-900 mt-1">{pendingPayments} bookings</h3>
                 <span className="text-[9px] text-slate-500 font-bold block mt-1">Requires cash check</span>
               </div>
-              <div className="w-12 h-12 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-400">
+              <div className="w-12 h-12 bg-purple-50 border border-purple-100 rounded-xl flex items-center justify-center text-purple-600">
                 <ShoppingBag className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+            <div className="bg-white border border-purple-200 rounded-2xl p-5 flex items-center justify-between shadow-sm text-left">
               <div>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Registered Users</span>
-                <h3 className="text-2xl font-black text-amber-500 mt-1">{users.length} profiles</h3>
-                <span className="text-[9px] text-emerald-500 font-bold block mt-1">● Active database sync</span>
+                <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider block">Registered Users</span>
+                <h3 className="text-2xl font-black text-purple-900 mt-1">{users.length} profiles</h3>
+                <span className="text-[9px] text-emerald-650 font-bold block mt-1">● Active database sync</span>
               </div>
-              <div className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400">
+              <div className="w-12 h-12 bg-purple-50 border border-purple-100 rounded-xl flex items-center justify-center text-purple-600">
                 <UsersIcon className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+            <div className="bg-white border border-purple-200 rounded-2xl p-5 flex items-center justify-between shadow-sm text-left">
               <div>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Running Draws</span>
-                <h3 className="text-2xl font-black text-amber-500 mt-1">{activeDraws} active</h3>
+                <span className="text-[10px] text-purple-600 font-bold uppercase tracking-wider block">Running Draws</span>
+                <h3 className="text-2xl font-black text-purple-900 mt-1">{activeDraws} active</h3>
                 <span className="text-[9px] text-slate-500 font-bold block mt-1">Weekly, Monthly, Specials</span>
               </div>
-              <div className="w-12 h-12 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-center justify-center text-rose-400">
+              <div className="w-12 h-12 bg-purple-50 border border-purple-100 rounded-xl flex items-center justify-center text-purple-600">
                 <Calendar className="w-5 h-5" />
               </div>
             </div>
           </div>
 
           {/* Area chart trend visualization */}
-          <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-6">Sales Trend Dashboard (Daily Revenue)</h4>
-            <div className="h-64">
+          <div className="bg-white border border-purple-200 rounded-3xl p-6 shadow-sm text-left">
+            <h4 className="text-sm font-bold text-purple-900 uppercase tracking-wider mb-6">Sales Trend Dashboard (Daily Revenue)</h4>
+            <div className="h-64 text-left">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f5a623" stopOpacity={0.2}/>
-                      <stop offset="95%" stopColor="#f5a623" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2}/>
+                      <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-                  <YAxis stroke="#64748b" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: '#020617', borderColor: '#1e293b' }} />
-                  <Area type="monotone" dataKey="revenue" stroke="#f5a623" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRev)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f3e8ff" />
+                  <XAxis dataKey="name" stroke="#7e22ce" fontSize={11} />
+                  <YAxis stroke="#7e22ce" fontSize={11} />
+                  <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e9d5ff', borderRadius: '12px', color: '#1e1b4b' }} />
+                  <Area type="monotone" dataKey="revenue" stroke="#8b5cf6" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRev)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -404,38 +419,38 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {currentTab === 'lotteries' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form left */}
-          <div className="lg:col-span-5 bg-slate-950 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider pb-3 border-b border-slate-800">
+          <div className="lg:col-span-5 bg-white border border-purple-200 p-6 rounded-2xl space-y-4 shadow-sm text-left">
+            <h3 className="text-sm font-black text-purple-900 uppercase tracking-wider pb-3 border-b border-purple-100">
               {editLotteryId ? 'Edit Active Draw' : 'Create New Lottery'}
             </h3>
             <form onSubmit={handleSaveLottery} className="space-y-4">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Lottery Name</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Lottery Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Rajshree Weekly Gold"
                   value={newLotteryName}
                   onChange={(e) => setNewLotteryName(e.target.value)}
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none focus:border-amber-500"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Ticket Price (₹)</label>
+                  <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Ticket Price (₹)</label>
                   <input
                     type="number"
                     value={newLotteryPrice}
                     onChange={(e) => setNewLotteryPrice(parseInt(e.target.value) || 0)}
-                    className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none focus:border-amber-500"
+                    className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Category</label>
+                  <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Category</label>
                   <select
                     value={newLotteryCategory}
                     onChange={(e) => setNewLotteryCategory(e.target.value as any)}
-                    className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-2 text-white focus:outline-none focus:border-amber-500"
+                    className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-2 text-slate-800 focus:outline-none focus:border-purple-500"
                   >
                     <option value="daily">Daily</option>
                     <option value="weekly">Weekly</option>
@@ -447,52 +462,52 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">First Prize Value</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">First Prize Value</label>
                 <input
                   type="text"
                   placeholder="e.g. ₹5,00,00,000"
                   value={newLotteryPrize}
                   onChange={(e) => setNewLotteryPrize(e.target.value)}
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Draw Date</label>
+                  <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Draw Date</label>
                   <input
                     type="date"
                     value={newLotteryDate}
                     onChange={(e) => setNewLotteryDate(e.target.value)}
-                    className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                    className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Sales Close Time</label>
+                  <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Sales Close Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 18:30"
                     value={newLotteryTime}
                     onChange={(e) => setNewLotteryTime(e.target.value)}
-                    className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                    className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Description</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Description</label>
                 <textarea
                   rows={2}
                   placeholder="Short marketing description..."
                   value={newLotteryDesc}
                   onChange={(e) => setNewLotteryDesc(e.target.value)}
-                  className="w-full text-xs p-3 border border-slate-800 rounded-lg bg-slate-900 text-white focus:outline-none"
+                  className="w-full text-xs p-3 border border-purple-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-purple-500 resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-colors"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 {editLotteryId ? 'Save Changes' : 'Publish Draw'}
@@ -501,13 +516,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
 
           {/* List right */}
-          <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
-            <div className="p-5 border-b border-slate-800">
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">Lotteries Listing ({lotteries.length})</h3>
+          <div className="lg:col-span-7 bg-white border border-purple-200 rounded-2xl overflow-hidden shadow-sm text-left">
+            <div className="p-5 border-b border-purple-100 bg-purple-50/50">
+              <h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">Lotteries Listing ({lotteries.length})</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[500px]">
-                <thead className="bg-slate-900 text-slate-500 font-bold border-b border-slate-800">
+                <thead className="bg-purple-50 text-purple-900 font-bold border-b border-purple-100">
                   <tr>
                     <th className="p-4">Lottery Draw</th>
                     <th className="p-4">Prize</th>
@@ -516,22 +531,22 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     <th className="p-4">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-900">
+                <tbody className="divide-y divide-purple-100">
                   {lotteries.map((l) => (
                     <tr key={l.id}>
-                      <td className="p-4 font-bold text-white">
+                      <td className="p-4 font-bold text-slate-800">
                         {l.name}
-                        <span className="block text-[10px] text-slate-500 mt-0.5">Date: {l.drawDate}</span>
+                        <span className="block text-[10px] text-slate-400 mt-0.5 font-normal">Date: {l.drawDate}</span>
                       </td>
-                      <td className="p-4 text-amber-500 font-bold">{l.firstPrize}</td>
-                      <td className="p-4">₹{l.ticketPrice}</td>
+                      <td className="p-4 text-purple-700 font-black">{l.firstPrize}</td>
+                      <td className="p-4 text-slate-700">₹{l.ticketPrice}</td>
                       <td className="p-4">
                         <button
                           onClick={() => handleToggleStatus(l.id)}
-                          className={`px-2 py-0.5 rounded-full font-bold text-[9px] uppercase tracking-wider cursor-pointer border ${
+                          className={`px-2.5 py-0.5 rounded-full font-bold text-[9px] uppercase tracking-wider cursor-pointer border ${
                             l.status === 'active'
-                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                              : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-rose-50 text-rose-700 border-rose-200'
                           }`}
                         >
                           {l.status}
@@ -540,13 +555,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
                       <td className="p-4 space-x-2">
                         <button
                           onClick={() => handleEditLotteryTrigger(l)}
-                          className="text-indigo-400 hover:text-indigo-300 font-bold"
+                          className="text-purple-600 hover:text-purple-800 font-bold"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDeleteLottery(l.id)}
-                          className="text-rose-500 hover:text-rose-400 font-bold"
+                          className="text-red-500 hover:text-red-700 font-bold"
                         >
                           Delete
                         </button>
@@ -560,80 +575,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
         </div>
       )}
 
-      {/* ─── TAB: TICKETS ─── */}
-      {currentTab === 'tickets' && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-6">
-          <div className="border-b border-slate-800 pb-3 flex items-center justify-between">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">Ticket Inventory Administrative Lock Controls</h3>
-            <span className="text-[10px] text-slate-500 font-bold bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full uppercase tracking-wider">
-              {lockedTickets.length} active locks
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            <div className="md:col-span-4 space-y-4">
-              <div className="space-y-1 text-xs">
-                <span className="font-bold block text-slate-400">Lock Ticket Number</span>
-                <p className="text-[11px] text-slate-500 leading-relaxed">Locking a ticket prevents customers from selecting or buying it during bookings. Perfect for strict custom offline reservations.</p>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  id="lock-ticket-input"
-                  placeholder="e.g. 5-9208"
-                  className="flex-1 text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
-                />
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('lock-ticket-input') as HTMLInputElement;
-                    if (el && el.value) {
-                      handleLockTicket(el.value);
-                      el.value = '';
-                    }
-                  }}
-                  className="px-4 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg text-xs transition-all cursor-pointer shadow-md"
-                >
-                  Create Lock
-                </button>
-              </div>
-            </div>
-
-            <div className="md:col-span-8 border border-slate-800 rounded-xl overflow-hidden bg-slate-950">
-              <div className="p-4 bg-slate-900 text-xs font-bold text-slate-300">Active Locked Inventory List</div>
-              <div className="p-4 divide-y divide-slate-900">
-                {lockedTickets.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4 text-center">No active administrative locks registered.</p>
-                ) : (
-                  lockedTickets.map((num) => (
-                    <div key={num} className="flex justify-between items-center py-2.5">
-                      <span className="font-mono text-xs text-rose-400 font-bold flex items-center gap-1.5">
-                        <Lock className="w-3.5 h-3.5" />
-                        Ticket stub {num}
-                      </span>
-                      <button
-                        onClick={() => handleUnlockTicket(num)}
-                        className="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
-                      >
-                        <Unlock className="w-3.5 h-3.5" /> Unlock Ticket
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ─── TAB: BOOKINGS ─── */}
       {currentTab === 'bookings' && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-slate-800">
-            <h3 className="text-xs font-black text-white uppercase tracking-wider">Customer Orders and Reservations ({orders.length})</h3>
+        <div className="bg-white border border-purple-200 rounded-2xl overflow-hidden shadow-sm text-left">
+          <div className="p-5 border-b border-purple-100 bg-purple-50/50">
+            <h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">Customer Orders and Reservations ({orders.length})</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[700px]">
-              <thead className="bg-slate-900 text-slate-500 font-bold border-b border-slate-800">
+              <thead className="bg-purple-50 text-purple-900 font-bold border-b border-purple-100">
                 <tr>
                   <th className="p-4">Customer Details</th>
                   <th className="p-4">Lottery Draw Info</th>
@@ -643,35 +593,35 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   <th className="p-4">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-900">
+              <tbody className="divide-y divide-purple-100">
                 {orders.map((o) => (
                   <tr key={o.id}>
-                    <td className="p-4 text-white">
+                    <td className="p-4 text-slate-800">
                       <div className="font-bold">{o.userName}</div>
-                      <span className="block text-[10px] text-slate-500 mt-0.5">{o.userEmail}</span>
+                      <span className="block text-[10px] text-slate-400 mt-0.5">{o.userEmail}</span>
                     </td>
                     <td className="p-4">
-                      <div className="font-bold text-slate-300">{o.lotteryName}</div>
-                      <span className="block text-[10px] text-slate-500 mt-0.5">Booking ID: {o.id}</span>
+                      <div className="font-bold text-purple-950">{o.lotteryName}</div>
+                      <span className="block text-[10px] text-slate-400 mt-0.5">Booking ID: {o.id}</span>
                     </td>
                     <td className="p-4 space-y-1">
-                      <div className="font-bold text-amber-500">Series {o.selectedSeries}</div>
+                      <div className="font-bold text-purple-700">Series {o.selectedSeries}</div>
                       <div className="flex flex-wrap gap-1">
                         {o.ticketNumbers.map((num) => (
-                          <span key={num} className="bg-slate-900 rounded px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
+                          <span key={num} className="bg-purple-50 border border-purple-100 rounded px-1.5 py-0.5 text-[10px] font-mono text-purple-700 font-semibold">
                             {num}
                           </span>
                         ))}
                       </div>
                     </td>
-                    <td className="p-4 font-bold text-white">₹{o.totalAmount}</td>
+                    <td className="p-4 font-bold text-slate-800">₹{o.totalAmount}</td>
                     <td className="p-4">
                       <span className={`px-2 py-0.5 rounded-full font-bold text-[9px] uppercase tracking-wider border ${
                         o.paymentStatus === 'Approved'
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : o.paymentStatus === 'Pending'
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                          : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200'
                       }`}>
                         {o.paymentStatus}
                       </span>
@@ -681,13 +631,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
                         <>
                           <button
                             onClick={() => handleUpdateOrderStatus(o.id, 'Approved')}
-                            className="text-emerald-400 hover:text-emerald-350 font-bold"
+                            className="text-emerald-600 hover:text-emerald-800 font-bold"
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => handleUpdateOrderStatus(o.id, 'Rejected')}
-                            className="text-rose-500 hover:text-rose-400 font-bold"
+                            className="text-rose-600 hover:text-rose-800 font-bold"
                           >
                             Reject
                           </button>
@@ -786,15 +736,28 @@ export const AdminView: React.FC<AdminViewProps> = ({
               ) : (
                 results.map((r) => {
                   const imageCount = r.imageUrls ? r.imageUrls.length : 1;
+                  const urls = r.imageUrls && r.imageUrls.length > 0 ? r.imageUrls : [r.imageUrl || ""];
                   return (
-                    <div key={r.id} className="flex items-center gap-4 justify-between border-b border-purple-50 pb-3 last:border-0 last:pb-0">
-                      <div className="flex items-center gap-3">
-                        <img src={r.imageUrl || (r.imageUrls && r.imageUrls[0])} alt="" className="w-12 h-12 rounded border border-purple-100 bg-purple-50 object-cover" referrerPolicy="no-referrer" />
+                    <div key={r.id} className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between border-b border-purple-50 pb-3 last:border-0 last:pb-0">
+                      <div className="flex items-center gap-4">
+                        <div className="relative w-12 h-12 shrink-0">
+                          <img
+                            src={urls[0] || "https://images.unsplash.com/photo-1580137189272-c9379f8864fd?auto=format&fit=crop&w=120&q=80"}
+                            alt=""
+                            className="w-12 h-12 rounded border border-purple-200 bg-purple-50 object-cover shadow-sm"
+                            referrerPolicy="no-referrer"
+                          />
+                          {urls.length > 1 && (
+                            <span className="absolute -top-1.5 -right-1.5 bg-purple-600 text-white text-[8px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md border border-white">
+                              +{urls.length - 1}
+                            </span>
+                          )}
+                        </div>
                         <div>
                           <div className="font-bold text-xs text-purple-950">{r.lotteryName}</div>
                           <div className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-2">
                             <span>{formatDate(r.drawDate)}</span>
-                            <span className="bg-purple-100 text-purple-800 text-[9px] px-1.5 py-0.5 rounded font-bold">{imageCount} images</span>
+                            <span className="bg-purple-100 text-purple-800 text-[9px] px-1.5 py-0.5 rounded font-bold">{imageCount} {imageCount === 1 ? 'image' : 'images'}</span>
                           </div>
                         </div>
                       </div>
@@ -817,80 +780,80 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {currentTab === 'winners' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form */}
-          <div className="lg:col-span-5 bg-slate-950 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider pb-3 border-b border-slate-800">
+          <div className="lg:col-span-5 bg-white border border-purple-200 p-6 rounded-2xl space-y-4 shadow-sm text-left">
+            <h3 className="text-sm font-black text-purple-900 uppercase tracking-wider pb-3 border-b border-purple-100">
               Add Winner Entry to Hall of Fame
             </h3>
             <form onSubmit={handleAddWinner} className="space-y-4">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Winner Name</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Winner Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Priya Sharma"
                   value={winnerName}
                   onChange={(e) => setWinnerName(e.target.value)}
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Lottery Draw Name</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Lottery Draw Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Rajshree Weekly Gold"
                   value={winnerLottery}
                   onChange={(e) => setWinnerLottery(e.target.value)}
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Winning Date</label>
+                  <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Winning Date</label>
                   <input
                     type="date"
                     value={winnerDate}
                     onChange={(e) => setWinnerDate(e.target.value)}
-                    className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                    className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Ticket Number</label>
+                  <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Ticket Number</label>
                   <input
                     type="text"
                     placeholder="e.g. 5-104XX"
                     value={winnerTicket}
                     onChange={(e) => setWinnerTicket(e.target.value)}
-                    className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                    className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Prize Amount</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Prize Amount</label>
                 <input
                   type="text"
                   placeholder="e.g. ₹25,00,000"
                   value={winnerPrize}
                   onChange={(e) => setWinnerPrize(e.target.value)}
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Winner Image URL (Optional)</label>
+                <label className="text-[10px] text-purple-600 font-bold uppercase tracking-wider">Winner Image URL (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. https://images.unsplash.com/photo-..."
                   value={winnerImageUrl}
                   onChange={(e) => setWinnerImageUrl(e.target.value)}
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-colors"
               >
                 <Plus className="w-4 h-4" /> Add Winner
               </button>
@@ -898,13 +861,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
           </div>
 
           {/* List */}
-          <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
-            <div className="p-5 border-b border-slate-800">
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">Winners Listing ({winners.length})</h3>
+          <div className="lg:col-span-7 bg-white border border-purple-200 rounded-2xl overflow-hidden shadow-sm text-left">
+            <div className="p-5 border-b border-purple-100 bg-purple-50/50">
+              <h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">Winners Listing ({winners.length})</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[500px]">
-                <thead className="bg-slate-900 text-slate-500 font-bold border-b border-slate-800">
+                <thead className="bg-purple-50 text-purple-900 font-bold border-b border-purple-100">
                   <tr>
                     <th className="p-4">Winner</th>
                     <th className="p-4">Lottery Draw</th>
@@ -913,17 +876,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     <th className="p-4"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-900">
+                <tbody className="divide-y divide-purple-100">
                   {winners.map((w) => (
                     <tr key={w.id}>
-                      <td className="p-4 font-bold text-white">{w.winnerName}</td>
-                      <td className="p-4">{w.lotteryName}</td>
-                      <td className="p-4 text-amber-500 font-bold">{w.prizeAmount}</td>
-                      <td className="p-4 font-mono font-bold text-slate-400">{w.ticketNumber}</td>
+                      <td className="p-4 font-bold text-slate-800">{w.winnerName}</td>
+                      <td className="p-4 text-slate-700">{w.lotteryName}</td>
+                      <td className="p-4 text-purple-750 font-black">{w.prizeAmount}</td>
+                      <td className="p-4 font-mono font-bold text-slate-500">{w.ticketNumber}</td>
                       <td className="p-4 text-center">
                         <button
                           onClick={() => handleDeleteWinner(w.id)}
-                          className="text-rose-500 hover:text-rose-450 font-semibold cursor-pointer"
+                          className="text-red-500 hover:text-red-700 font-semibold cursor-pointer"
                         >
                           Remove
                         </button>
@@ -939,25 +902,25 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
       {/* ─── TAB: USERS ─── */}
       {currentTab === 'users' && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h3 className="text-xs font-black text-white uppercase tracking-wider">Registered Users Directory ({users.length})</h3>
+        <div className="bg-white border border-purple-200 rounded-2xl overflow-hidden shadow-sm text-left">
+          <div className="p-5 border-b border-purple-100 bg-purple-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h3 className="text-xs font-black text-purple-900 uppercase tracking-wider">Registered Users Directory ({users.length})</h3>
             
             <div className="relative w-full sm:max-w-xs shrink-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-400" />
               <input
                 type="text"
                 placeholder="Lookup user email or name..."
                 value={userSearchQuery}
                 onChange={(e) => setUserSearchQuery(e.target.value)}
-                className="w-full text-xs h-9 pl-9 pr-4 border border-slate-800 rounded-lg bg-slate-900 text-white focus:outline-none focus:border-amber-500"
+                className="w-full text-xs h-9 pl-9 pr-4 border border-purple-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-purple-500"
               />
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[600px]">
-              <thead className="bg-slate-900 text-slate-500 font-bold border-b border-slate-800">
+              <thead className="bg-purple-50 text-purple-900 font-bold border-b border-purple-100">
                 <tr>
                   <th className="p-4">Customer</th>
                   <th className="p-4">Joined Date</th>
@@ -966,7 +929,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   <th className="p-4">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-900">
+              <tbody className="divide-y divide-purple-100">
                 {users.filter((u) => u.name.toLowerCase().includes(userSearchQuery.toLowerCase()) || u.email.toLowerCase().includes(userSearchQuery.toLowerCase())).map((u) => {
                   const userOrders = orders.filter((o) => o.userId === u.id);
                   const isSuspended = u.status === 'suspended';
@@ -976,17 +939,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
                       <td className="p-4 flex items-center gap-3">
                         <img src={u.avatar} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
                         <div>
-                          <div className="font-bold text-white leading-tight">{u.name}</div>
-                          <span className="text-[10px] text-slate-500 mt-0.5 block">{u.email}</span>
+                          <div className="font-bold text-slate-800 leading-tight">{u.name}</div>
+                          <span className="text-[10px] text-slate-400 mt-0.5 block">{u.email}</span>
                         </div>
                       </td>
-                      <td className="p-4 font-semibold text-slate-400">{u.joinedDate}</td>
-                      <td className="p-4 font-bold text-slate-300">{userOrders.length} bookings</td>
+                      <td className="p-4 font-semibold text-slate-500">{u.joinedDate}</td>
+                      <td className="p-4 font-bold text-purple-700">{userOrders.length} bookings</td>
                       <td className="p-4">
                         <span className={`px-2 py-0.5 rounded-full font-bold text-[9px] uppercase tracking-wider border ${
                           !isSuspended
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
                         }`}>
                           {u.status}
                         </span>
@@ -994,7 +957,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                       <td className="p-4">
                         <button
                           onClick={() => handleToggleUserStatus(u.id)}
-                          className={`text-xs font-bold ${isSuspended ? 'text-emerald-400' : 'text-rose-500'} cursor-pointer`}
+                          className={`text-xs font-bold ${isSuspended ? 'text-emerald-600 hover:text-emerald-800' : 'text-red-500 hover:text-red-700'} cursor-pointer`}
                         >
                           {isSuspended ? 'Unsuspend' : 'Suspend User'}
                         </button>
@@ -1010,130 +973,130 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
       {/* ─── TAB: SETTINGS ─── */}
       {currentTab === 'settings' && (
-        <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-6 max-w-2xl text-left">
-          <div className="border-b border-slate-800 pb-3">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider">Gateway UPI &amp; Platform Configuration</h3>
+        <div className="bg-white border border-purple-200 rounded-2xl p-6 space-y-6 max-w-2xl text-left shadow-sm">
+          <div className="border-b border-purple-100 pb-3">
+            <h3 className="text-sm font-black text-purple-900 uppercase tracking-wider">Gateway UPI &amp; Platform Configuration</h3>
           </div>
           <form onSubmit={handleUpdateSettings} className="space-y-4 text-xs">
             <div className="flex flex-col gap-1.5">
-              <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Merchant UPI ID</label>
+              <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Merchant UPI ID</label>
               <input
                 type="text"
                 value={settings.upiId}
                 onChange={(e) => setSettings({ ...settings, upiId: e.target.value })}
-                className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Support Number / WhatsApp Business</label>
+              <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Support Number / WhatsApp Business</label>
               <input
                 type="text"
                 value={settings.supportNumber}
                 onChange={(e) => setSettings({ ...settings, supportNumber: e.target.value })}
-                className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Business Physical Store Address</label>
+              <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Business Physical Store Address</label>
               <input
                 type="text"
                 value={settings.businessAddress}
                 onChange={(e) => setSettings({ ...settings, businessAddress: e.target.value })}
-                className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Merchant QR Code URL</label>
+              <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Merchant QR Code URL</label>
               <input
                 type="text"
                 value={settings.adminQrCode}
                 onChange={(e) => setSettings({ ...settings, adminQrCode: e.target.value })}
-                className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-purple-100">
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Prizes Disbursed Stat</label>
+                <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Prizes Disbursed Stat</label>
                 <input
                   type="text"
                   value={settings.statPrizesDisbursed || ''}
                   onChange={(e) => setSettings({ ...settings, statPrizesDisbursed: e.target.value })}
                   placeholder="e.g. ₹847 Cr+"
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Verified Winners Stat</label>
+                <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Verified Winners Stat</label>
                 <input
                   type="text"
                   value={settings.statVerifiedWinners || ''}
                   onChange={(e) => setSettings({ ...settings, statVerifiedWinners: e.target.value })}
                   placeholder="e.g. 3.2L+"
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Secure Payouts Stat</label>
+                <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Secure Payouts Stat</label>
                 <input
                   type="text"
                   value={settings.statSecurePayouts || ''}
                   onChange={(e) => setSettings({ ...settings, statSecurePayouts: e.target.value })}
                   placeholder="e.g. 100%"
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Licensed Trust Stat</label>
+                <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Licensed Trust Stat</label>
                 <input
                   type="text"
                   value={settings.statLicensedTrust || ''}
                   onChange={(e) => setSettings({ ...settings, statLicensedTrust: e.target.value })}
                   placeholder="e.g. 14+ Yrs"
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-855 focus:outline-none focus:border-purple-500"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-purple-100">
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Active Promo Code</label>
+                <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Active Promo Code</label>
                 <input
                   type="text"
                   value={settings.promoCode || ''}
                   onChange={(e) => setSettings({ ...settings, promoCode: e.target.value.toUpperCase() })}
                   placeholder="e.g. DIWALI25"
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Discount Value (₹)</label>
+                <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Discount Value (₹)</label>
                 <input
                   type="number"
                   value={settings.promoDiscount ?? ''}
                   onChange={(e) => setSettings({ ...settings, promoDiscount: parseInt(e.target.value) || 0 })}
                   placeholder="e.g. 50"
-                  className="w-full text-xs h-10 border border-slate-800 rounded-lg bg-slate-900 px-3 text-white focus:outline-none"
+                  className="w-full text-xs h-10 border border-purple-200 rounded-lg bg-white px-3 text-slate-850 focus:outline-none focus:border-purple-500"
                 />
               </div>
             </div>
 
             {/* Draw Frequency configuration */}
-            <div className="flex flex-col gap-1.5 pt-4 border-t border-slate-800">
-              <label className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Configured Draw Intervals (v1)</label>
+            <div className="flex flex-col gap-1.5 pt-4 border-t border-purple-100">
+              <label className="font-bold text-purple-700 uppercase tracking-wider text-[10px]">Configured Draw Intervals (v1)</label>
               <p className="text-[10px] text-slate-500 mb-1">Select which draw types are enabled. Unchecked intervals will be hidden/excluded from the user site.</p>
-              <div className="flex flex-wrap gap-4 bg-slate-900/60 p-3.5 rounded-lg border border-slate-800/80">
+              <div className="flex flex-wrap gap-4 bg-purple-50/50 p-3.5 rounded-lg border border-purple-100">
                 {['daily', 'weekly', 'monthly', 'yearly', 'special'].map((cat) => {
                   const isExcluded = (settings.excludedCategories || []).includes(cat);
                   return (
-                    <label key={cat} className="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none">
+                    <label key={cat} className="flex items-center gap-2 cursor-pointer text-purple-950 hover:text-purple-800 select-none">
                       <input
                         type="checkbox"
                         checked={!isExcluded}
@@ -1147,7 +1110,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           }
                           setSettings({ ...settings, excludedCategories: nextExcluded });
                         }}
-                        className="rounded bg-slate-950 border-slate-800 text-amber-500 focus:ring-amber-500 w-4 h-4 cursor-pointer"
+                        className="rounded bg-white border-purple-200 text-purple-600 focus:ring-purple-500 w-4 h-4 cursor-pointer"
                       />
                       <span className="capitalize font-bold text-xs">{cat}</span>
                     </label>
@@ -1158,11 +1121,74 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
             <button
               type="submit"
-              className="px-6 py-2.5 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs shadow-md cursor-pointer flex items-center gap-1.5 self-start"
+              className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-md cursor-pointer flex items-center gap-1.5 self-start transition-colors"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" /> Save Configurations
             </button>
           </form>
+        </div>
+      )}
+
+      {/* ─── TAB: FEEDBACK ─── */}
+      {currentTab === 'feedback' && (
+        <div className="bg-white border border-purple-200 rounded-2xl p-6 shadow-sm space-y-6 text-left">
+          <div>
+            <h2 className="text-base font-black text-purple-900">
+              {lang === 'mr' ? 'ग्राहक अभिप्राय व्यवस्थापन' : 'Customer Feedback Management'}
+            </h2>
+            <p className="text-xs text-purple-600">
+              {lang === 'mr' ? 'ग्राहक अभिप्राय पहा आणि नकारात्मक किंवा अवांछित पुनरावलोकने काढून टाका.' : 'View customer feedback and delete negative or unsolicited reviews.'}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {feedbacks.length === 0 ? (
+              <div className="text-center py-12 border border-dashed border-purple-200 rounded-2xl bg-purple-50/20">
+                <p className="text-sm font-bold text-purple-600">
+                  {lang === 'mr' ? 'अद्याप कोणताही अभिप्राय सबमिट केलेला नाही.' : 'No feedback submitted yet.'}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {feedbacks.map((f: any, idx: number) => (
+                  <div key={idx} className="bg-purple-50/30 border border-purple-100 p-4 rounded-2xl relative flex flex-col justify-between">
+                    <button
+                      onClick={() => handleDeleteFeedback(idx)}
+                      className="absolute top-3 right-3 p-1 text-purple-450 hover:text-red-600 hover:bg-red-50 rounded-full transition-all cursor-pointer"
+                      title="Delete Feedback"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    
+                    <div className="space-y-2 pr-6">
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <span 
+                            key={star} 
+                            className={`text-sm ${star <= f.rating ? 'text-amber-400' : 'text-slate-200'}`}
+                          >
+                            ★
+                          </span>
+                        ))}
+                        <span className="text-[10px] text-purple-500 font-bold ml-1">
+                          ({f.rating}/5)
+                        </span>
+                      </div>
+                      
+                      <p className="text-xs font-bold text-purple-950 italic leading-relaxed">
+                        "{f.message}"
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-purple-100 flex items-center justify-between text-[10px] text-purple-500 font-semibold">
+                      <span>— {f.name}</span>
+                      <span>{new Date(f.date).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
